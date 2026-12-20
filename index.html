@@ -4,6 +4,12 @@
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#dce8df" name="theme-color"/>
 <title>Academia McB | Momentos con Blancanieves</title>
+<meta name="description" content="Academia McB: aprende a cuidar tu piel a tu ritmo, con 12 lecciones y diploma personalizado."/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Academia McB"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="assets/icon-192.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet"/>
@@ -143,6 +149,16 @@ header{background:#fffdfa;box-shadow:0 2px 14px #385a3811;padding:9px 20px}
 .teacher-video-instructions p{margin:8px 0 0}
 @media(max-width:560px){.teacher-video-layout{display:flex;flex-direction:column;gap:12px;align-items:center}.teacher-video video{width:min(100%,260px);max-width:260px}.teacher-video-instructions{flex:initial;width:100%;max-width:280px;text-align:center;font-size:14px}.teacher-video-head h2{font-size:21px}}
 @media(max-width:355px){.teacher-video video{max-width:220px}}
+
+/* McB: acceso directo desde móvil */
+.mcb-save-access{border:1px solid #dfe7df;border-radius:20px;margin:17px 0;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#f1f5ee,#faf4f1)}
+.mcb-save-access h2{color:#314b3b;font-size:23px;margin:3px 0 5px}
+.mcb-save-access p{margin:0;color:#526459;font-size:14px;max-width:570px}
+.mcb-install-button{white-space:normal;text-align:center;flex-shrink:0}
+.mcb-install-help{flex:1 0 100%;border-top:1px solid #dce5da;padding-top:12px;display:grid;gap:9px}
+.mcb-install-help.hidden{display:none}
+.mcb-install-help p{max-width:none}
+@media(max-width:600px){.mcb-save-access{padding:15px}.mcb-install-button{width:100%}.mcb-save-access h2{font-size:21px}}
 </style>
 
 <style>
@@ -204,7 +220,15 @@ object-fit:contain;background:transparent;margin:0 auto;border-radius:12px}
 <input aria-label="Avance del audio de bienvenida" class="welcomeProgress" id="welcomeProgress" type="range" min="0" max="100" value="0" step="1"/>
 <div class="welcomeStatus" id="welcomeStatus" role="status" aria-live="polite">Tu bienvenida está lista para escuchar.</div>
 <audio id="welcomeAudio" preload="metadata" src="assets/audio_01_aacbdb8.mp3"></audio>
-</div></section><section class="hero"><img alt="Logotipo MCB dorado con espigas" class="heroLogo" src="assets/image_01_5caa9a5.png"/><div class="hero-content"><div class="eyebrow">MOMENTOS CON BLANCANIEVES · ACADEMIA</div><h1>Tu piel cambia.<br/>Tu forma de cuidarla también.</h1><p class="sub">Aprende a cuidar tu piel con confianza, a tu ritmo y sin complicaciones.</p><div class="hero-actions"><button class="btn primaryHero" onclick="continueLearning()" type="button">Continuar aprendiendo <span aria-hidden="true">→</span></button><span class="pill">12 lecciones · Acceso gratuito</span></div><p class="hero-caption">12 lecciones, voz y diploma McB.</p></div></section><section class="mcb-use-guide" aria-label="Cómo disfrutar tu academia">
+</div></section><section class="mcb-save-access" aria-label="Guarda el acceso a la academia">
+ <div><div class="eyebrow">TU ACADEMIA, SIEMPRE A MANO</div><h2>Vuelve cuando quieras</h2><p>Guarda Academia McB en la pantalla de inicio de tu móvil y entra con un solo toque, como si fuera una aplicación.</p></div>
+ <button class="ghost mcb-install-button" type="button" id="mcbInstallButton" aria-controls="mcbInstallHelp" aria-expanded="false">Cómo añadirla a mi móvil</button>
+ <div id="mcbInstallHelp" class="mcb-install-help hidden" aria-live="polite">
+  <p><strong>Android (Chrome):</strong> abre el menú de los tres puntos (⋮) y pulsa «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
+  <p><strong>iPhone (Safari):</strong> pulsa Compartir y elige «Añadir a pantalla de inicio». Si no ves la opción, busca «Editar acciones» o desplázate por el menú.</p>
+  <p class="mini">No necesitas descargar un archivo. Usa siempre el mismo navegador y móvil para conservar tu progreso. Para acceder y ver los vídeos necesitas conexión a Internet.</p>
+ </div>
+ </section><section class="hero"><img alt="Logotipo MCB dorado con espigas" class="heroLogo" src="assets/image_01_5caa9a5.png"/><div class="hero-content"><div class="eyebrow">MOMENTOS CON BLANCANIEVES · ACADEMIA</div><h1>Tu piel cambia.<br/>Tu forma de cuidarla también.</h1><p class="sub">Aprende a cuidar tu piel con confianza, a tu ritmo y sin complicaciones.</p><div class="hero-actions"><button class="btn primaryHero" onclick="continueLearning()" type="button">Continuar aprendiendo <span aria-hidden="true">→</span></button><span class="pill">12 lecciones · Acceso gratuito</span></div><p class="hero-caption">12 lecciones, voz y diploma McB.</p></div></section><section class="mcb-use-guide" aria-label="Cómo disfrutar tu academia">
  <div class="eyebrow">TU ACADEMIA, A TU RITMO</div>
  <h2>Aprende sin prisas</h2>
  <div class="mcb-guide-grid">
@@ -263,7 +287,13 @@ function renderHome(){
  const next=orderedLessons().find(l=>!completed.includes(l.id));
  document.getElementById('nextLessonText').textContent=next?`Tu siguiente lección: ${next.title}`:'¡Has completado todas las lecciones! Ya puedes crear tu diploma.';
  const nextButton=document.querySelector('.dashboard-bottom button');if(nextButton)nextButton.textContent=next?'Ir a mi próxima lección →':'Ver mi diploma →';
- document.getElementById('diplomaEntry').classList.toggle('hidden',completed.length!==lessons.length)
+ const diplomaEntry=document.getElementById('diplomaEntry');
+ const courseFinished=completed.length===lessons.length;
+ diplomaEntry.classList.toggle('hidden',!courseFinished);
+ // Mostrar la despedida y el diploma arriba cuando se completan todas las lecciones.
+ const homeView=document.getElementById('home');
+ if(courseFinished){homeView.insertBefore(diplomaEntry,homeView.firstElementChild)}
+ else{document.getElementById('cards').after(diplomaEntry)}
 }
 function goHome(){pauseTeacherVideo();stopAudio();document.getElementById('lessonView').classList.add('hidden');document.getElementById('home').classList.remove('hidden');renderHome();window.scrollTo(0,0)}
 const mcbPracticeActivities=[
@@ -405,6 +435,26 @@ function pauseTeacherVideo(){const fin=document.getElementById('mcbFinalVideo');
  audio.addEventListener('play',update);audio.addEventListener('pause',update);audio.addEventListener('timeupdate',update);
  audio.addEventListener('ended',()=>{update();status.textContent='¡Gracias por escuchar! Ya puedes empezar tus lecciones.';});
  audio.addEventListener('error',()=>{status.textContent='No se pudo reproducir este audio en tu navegador.';});
+})();
+</script>
+
+<script>
+(function(){
+ let installEvent=null;
+ const btn=document.getElementById('mcbInstallButton');
+ const help=document.getElementById('mcbInstallHelp');
+ if(!btn||!help)return;
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event;btn.textContent='Añadir Academia McB a mi móvil';});
+ btn.addEventListener('click',async()=>{
+  if(installEvent){const event=installEvent;installEvent=null;try{await event.prompt();}catch(e){}btn.textContent='Cómo añadirla a mi móvil';return;}
+  const open=help.classList.toggle('hidden')===false;
+  btn.setAttribute('aria-expanded',String(open));
+  if(open){btn.textContent='Ocultar instrucciones';}else{btn.textContent='Cómo añadirla a mi móvil';}
+ });
+ window.addEventListener('appinstalled',()=>{installEvent=null;btn.textContent='Academia añadida';btn.disabled=true;});
+ if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ }
 })();
 </script>
 </body></html>
