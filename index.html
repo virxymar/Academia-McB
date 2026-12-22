@@ -159,6 +159,13 @@ header{background:#fffdfa;box-shadow:0 2px 14px #385a3811;padding:9px 20px}
 .mcb-install-help.hidden{display:none}
 .mcb-install-help p{max-width:none}
 @media(max-width:600px){.mcb-save-access{padding:15px}.mcb-install-button{width:100%}.mcb-save-access h2{font-size:21px}}
+
+/* Academia McB: banda sonora opcional, discreta y accesible */
+.mcb-music{margin:18px 0 15px;padding:13px 17px;border-radius:17px;border:1px solid #dfe7df;background:linear-gradient(110deg,#f3f6f0,#faf3f1);display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 18px}
+.mcb-music-titles{display:flex;flex-direction:column;gap:2px}.mcb-music-titles .eyebrow{font-size:10px;letter-spacing:1.2px;color:#607a68}.mcb-music-titles strong{font-family:Georgia,serif;color:#314b3b;font-size:19px}.mcb-music-titles span{color:#596a60;font-size:12px}
+.mcb-music-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.mcb-music-controls button{white-space:nowrap;min-width:132px}.mcb-music-controls label{font-size:12px;color:#42594a;display:flex;align-items:center;gap:8px}.mcb-music-controls input{width:100px;accent-color:#607a68}
+.mcb-music small{grid-column:1/-1;color:#6b756d;font-size:10px}.mcb-music-status{grid-column:1/-1;color:#607a68;font-size:11px}
+@media(max-width:600px){.mcb-music{grid-template-columns:1fr;padding:13px}.mcb-music-controls{justify-content:space-between}.mcb-music small,.mcb-music-status{grid-column:1}}
 </style>
 
 <style>
@@ -209,7 +216,13 @@ object-fit:contain;background:transparent;margin:0 auto;border-radius:12px}
 @media(max-width:560px){.mcb-final-video{padding:14px 8px}.mcb-final-video video{width:min(100%,300px)}}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><img alt="Logo MCB con espigas doradas" class="mcbLogo" src="assets/image_01_5caa9a5.png"/><span>Momentos con Blancanieves</span></div><div class="tagline">McB · Aula interactiva</div></div></header><main class="wrap"><div id="home"><section class="welcomeMcB" aria-label="Bienvenida de Blancanieves">
+<body><header><div class="wrap"><div class="brand"><img alt="Logo MCB con espigas doradas" class="mcbLogo" src="assets/image_01_5caa9a5.png"/><span>Momentos con Blancanieves</span></div><div class="tagline">McB · Aula interactiva</div></div></header><main class="wrap"><section class="mcb-music" aria-label="Ambientación musical opcional" id="mcbMusicPanel">
+ <div class="mcb-music-titles"><div class="eyebrow">AMBIENTE MUSICAL MCB</div><strong>Un momento para ti</strong><span>Melodía instrumental suave, a tu elección.</span></div>
+ <div class="mcb-music-controls"><button id="mcbMusicToggle" class="ghost" type="button" aria-pressed="false">Activar música</button><label for="mcbMusicVolume">Volumen <input id="mcbMusicVolume" type="range" min="0" max="40" value="15" step="5" disabled aria-label="Volumen de la música"/></label></div>
+ <small>«A Moment of Pure Grace» · música instrumental generada con IA (Google Gemini) para Academia McB.</small>
+ <span class="mcb-music-status" id="mcbMusicStatus" role="status" aria-live="polite">La música está desactivada.</span>
+ <audio id="mcbAmbientMusic" src="assets/a_moment_of_pure_grace.mp3" loop preload="none"></audio>
+</section><div id="home"><section class="welcomeMcB" aria-label="Bienvenida de Blancanieves">
 <img class="welcomePortrait" alt="Blancanieves te da la bienvenida a Academia McB, con el logotipo dorado de la academia" src="assets/image_02_032a9e3.png"/>
 <div class="welcomeCopy"><span class="welcomeLabel">Un mensaje personal para ti</span><h2>¡Bienvenida a tu academia!</h2>
 <p>Hola, soy Blancanieves. Este es un espacio para aprender a cuidar tu piel, a tu ritmo y sin complicaciones.</p>
@@ -353,10 +366,10 @@ function cleanSpeechText(value){return value
 function lessonSpeechText(){const l=lessons[active];const holder=document.createElement('div');holder.innerHTML=l.body;return [l.title,l.lead,...Array.from(holder.querySelectorAll('h2,h3,p,.highlight,.tip')).filter(e=>!e.parentElement.closest('.highlight,.tip')).map(e=>e.textContent)].map(cleanSpeechText).filter(Boolean).join('. ')}
 function splitSpeech(text){const sentences=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text];const chunks=[];let b='';for(const sentence of sentences){if((b+' '+sentence).length>175&&b){chunks.push(b.trim());b=''}b+=' '+sentence}if(b.trim())chunks.push(b.trim());return chunks}
 function spanishVoice(){const voices=speechSynthesis.getVoices();const sel=document.getElementById('voiceSelect');const selected=sel?.value;if(selected&&selected!=='auto'){const chosen=voices.find(v=>v.voiceURI===selected);if(chosen)return chosen}return voices.find(v=>v.lang.toLowerCase()==='es-es')||voices.find(v=>v.lang.toLowerCase().startsWith('es'))||null}
-function speakChunk(session){if(!audioActive||session!==audioSession)return;if(spokenIndex>=spokenParts.length){audioActive=false;spokenPaused=false;audioUI('Has terminado de escuchar la lección. ¡Muy bien!');return}const utterance=new SpeechSynthesisUtterance(spokenParts[spokenIndex]);utterance.lang='es-ES';utterance.rate=Number(document.getElementById('audioSpeed').value)||1;const voice=spanishVoice();if(voice)utterance.voice=voice;utterance.onend=()=>{if(session!==audioSession)return;spokenIndex++;speakChunk(session)};utterance.onerror=e=>{if(session!==audioSession)return;if(e.error==='canceled'||e.error==='interrupted')return;audioActive=false;spokenPaused=false;audioUI('No se pudo reproducir el audio. Comprueba la voz de tu dispositivo.')};speechSynthesis.speak(utterance)}
-function playAudio(){pauseTeacherVideo();if(!canSpeak){audioUI('Tu navegador no permite leer el texto en voz alta. Prueba con Chrome.');return}stopAudio();spokenParts=splitSpeech(lessonSpeechText());spokenIndex=0;audioActive=true;spokenPaused=false;audioUI('Reproduciendo la lección…');speakChunk(audioSession)}
+function speakChunk(session){if(!audioActive||session!==audioSession)return;if(spokenIndex>=spokenParts.length){audioActive=false;spokenPaused=false;audioUI('Has terminado de escuchar la lección. ¡Muy bien!');mcbMusicResumeIfQuiet();return}const utterance=new SpeechSynthesisUtterance(spokenParts[spokenIndex]);utterance.lang='es-ES';utterance.rate=Number(document.getElementById('audioSpeed').value)||1;const voice=spanishVoice();if(voice)utterance.voice=voice;utterance.onend=()=>{if(session!==audioSession)return;spokenIndex++;speakChunk(session)};utterance.onerror=e=>{if(session!==audioSession)return;if(e.error==='canceled'||e.error==='interrupted')return;audioActive=false;spokenPaused=false;audioUI('No se pudo reproducir el audio. Comprueba la voz de tu dispositivo.');mcbMusicResumeIfQuiet()};speechSynthesis.speak(utterance)}
+function playAudio(){mcbMusicPauseForVoice();pauseTeacherVideo();if(!canSpeak){audioUI('Tu navegador no permite leer el texto en voz alta. Prueba con Chrome.');return}stopAudio();spokenParts=splitSpeech(lessonSpeechText());spokenIndex=0;audioActive=true;spokenPaused=false;audioUI('Reproduciendo la lección…');speakChunk(audioSession)}
 function toggleAudioPause(){if(!audioActive||!canSpeak)return;if(spokenPaused){speechSynthesis.resume();spokenPaused=false;audioUI('Reproduciendo la lección…')}else{speechSynthesis.pause();spokenPaused=true;audioUI('Audio en pausa. Puedes continuar cuando quieras.')}}
-function stopAudio(){audioSession++;audioActive=false;spokenPaused=false;spokenParts=[];spokenIndex=0;if(canSpeak){speechSynthesis.cancel()}if(document.getElementById('audioPlay'))audioUI(canSpeak?'Lista para escuchar.':'La lectura de voz no está disponible en este navegador.')}
+function stopAudio(){audioSession++;audioActive=false;spokenPaused=false;spokenParts=[];spokenIndex=0;if(canSpeak){speechSynthesis.cancel()}if(document.getElementById('audioPlay'))audioUI(canSpeak?'Lista para escuchar.':'La lectura de voz no está disponible en este navegador.');mcbMusicResumeIfQuiet()}
 function audioSpeedChanged(){if(audioActive){playAudio();audioUI('Reproduciendo desde el principio con la nueva velocidad…')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&audioActive&&!spokenPaused){toggleAudioPause()}});
 document.getElementById('voiceSelect').addEventListener('change',e=>{try{localStorage.setItem('mcb_mentor_voice',e.target.value)}catch(err){}if(audioActive){stopAudio();audioUI('Nueva voz seleccionada. Pulsa Escuchar para probarla.')}});
@@ -455,6 +468,34 @@ function pauseTeacherVideo(){const fin=document.getElementById('mcbFinalVideo');
  if('serviceWorker' in navigator&&location.protocol==='https:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
  }
+})();
+</script>
+
+<script>
+/* McB ambientación musical: siempre opcional, sin reproducción automática. */
+(function(){
+ const music=document.getElementById('mcbAmbientMusic'),toggle=document.getElementById('mcbMusicToggle'),volume=document.getElementById('mcbMusicVolume'),status=document.getElementById('mcbMusicStatus');
+ if(!music||!toggle||!volume)return;
+ let enabled=false;music.volume=0.15;
+ const talkingVideos=()=>[...document.querySelectorAll('video'),document.getElementById('welcomeAudio')].some(media=>media&&!media.paused&&!media.ended);
+ const voicePlaying=()=>typeof audioActive!=='undefined'&&audioActive;
+ function blocked(){return document.hidden||voicePlaying()||talkingVideos()}
+ function render(){toggle.textContent=enabled?'Desactivar música':'Activar música';toggle.setAttribute('aria-pressed',String(enabled));volume.disabled=!enabled;
+   status.textContent=!enabled?'La música está desactivada.':blocked()?'Música en pausa mientras escuchas la voz o el vídeo.':'Música ambiental activada.';}
+ async function resume(){if(!enabled||blocked()||!music.paused)return;try{await music.play();}catch(e){status.textContent='Pulsa «Activar música» para iniciar la reproducción en tu navegador.';}}
+ toggle.addEventListener('click',()=>{enabled=!enabled;if(!enabled){music.pause();render();return;}render();resume();});
+ volume.addEventListener('input',()=>{music.volume=Math.max(0,Math.min(.4,Number(volume.value)/100));});
+ window.mcbMusicPauseForVoice=()=>{music.pause();render();};
+ window.mcbMusicResumeIfQuiet=()=>{if(enabled&&!blocked())resume();render();};
+ for(const media of [...document.querySelectorAll('video'),document.getElementById('welcomeAudio')]){
+  if(!media)continue;
+  media.addEventListener('play',()=>{music.pause();render();});
+  media.addEventListener('pause',()=>{if(!blocked())resume();render();});
+  media.addEventListener('ended',()=>{if(!blocked())resume();render();});
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();render();}else resume();});
+ music.addEventListener('error',()=>{enabled=false;render();status.textContent='No se ha podido cargar la música. Comprueba la conexión.';});
+ render();
 })();
 </script>
 </body></html>
